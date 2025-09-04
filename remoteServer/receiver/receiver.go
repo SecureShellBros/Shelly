@@ -6,7 +6,9 @@ import (
 	"net/http"
 	"os"
 	"runtime"
+	"time"
 
+	"github.com/alexedwards/scs/v2"
 	"github.com/aymanbagabas/go-pty"
 	"github.com/gorilla/websocket"
 )
@@ -15,30 +17,43 @@ var upgrader = websocket.Upgrader{
 	CheckOrigin: func(r *http.Request) bool { return true },
 }
 
+var seshmanager *scs.SessionManager
+
+func initSesh() {
+	seshmanager = scs.New()
+	seshmanager.Lifetime = 24 * time.Hour
+	seshmanager.Cookie.Persist = true
+	seshmanager.Cookie.SameSite = http.SameSiteLaxMode
+}
+
 func TerminalWS(w http.ResponseWriter, r *http.Request) {
+	ctx := r.Context()
 	conn, err := upgrader.Upgrade(w, r, nil)
 	if err != nil {
 		log.Println("WebSocket upgrade error:", err)
 		return
 	}
-
 	defer conn.Close()
-	// this is the auth part.
-	// basically we're on the assumption that the first msg will be from login.
-	_, data, err := conn.ReadMessage()
-	log.Println(data)
-	if err != nil {
-		log.Fatalln("password reading error:  ", err)
-		return
-	}
 
-	password := string(data)
-	if password != "donttaptheglass" {
-		log.Println("incorrect password")
-		return
+	// check if already authed
+	if seshmanager.Exists(ctx, "authenticated") && seshmanager.GetBool(ctx, "authenticated") {
+		log.Println("User already authenticated")
+	} else {
+		// this is the auth part.
+		_, data, err := conn.ReadMessage()
+		log.Println(data)
+		if err != nil {
+			log.Fatalln("password reading error:  ", err)
+			return
+		}
+		password := string(data)
+		if password != "donttaptheglass" {
+			log.Println("incorrect password")
+			return
+		}
+		seshmanager.Put(ctx, "authenticated", true)
+		log.Println("Authenticated User")
 	}
-
-	log.Println("Authenticated User")
 
 	var shell string
 	if runtime.GOOS == "windows" {
@@ -84,7 +99,6 @@ func TerminalWS(w http.ResponseWriter, r *http.Request) {
 			log.Println("PTY write error:", err)
 			break
 		}
-
 	}
 	_ = cmd.Process.Kill()
 }
