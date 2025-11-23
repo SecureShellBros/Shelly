@@ -27,6 +27,10 @@ const XTermComponent = () => {
             }
         };
 
+
+        // call back -> dimesion changed {
+        // }
+
         if (terminalRef.current && !termRef.current) {
             const term = new Terminal({
                 cursorBlink: true,
@@ -93,11 +97,15 @@ const XTermComponent = () => {
             });
 
             ws.current.onmessage = (event) => {
-                console.log("Recieved Data : ", event.data);
-                term.write(event.data);
+                event.data.text().then(
+                    (value) => {
+                        console.log("Recieved data", value)
+                        term.write(value)
+                    }
+                );
 
-                let dir = event.data.match(dirPattern);
-                console.log(dir);
+                //let dir = event.data.match(dirPattern);
+                //console.log(dir);
 
                 if (outPattern.test(event.data)) {
                     commandRunning = false;

@@ -70,7 +70,7 @@ func TerminalWS(w http.ResponseWriter, r *http.Request) {
 				break
 			}
 			log.Printf("Sending to WebSocket: %q", string(buf[:n]))
-			if err := conn.WriteMessage(websocket.TextMessage, buf[:n]); err != nil {
+			if err := conn.WriteMessage(websocket.BinaryMessage, buf[:n]); err != nil {
 				log.Println("WebSocket write error:", err)
 				break
 			}
