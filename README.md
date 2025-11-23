@@ -1,5 +1,5 @@
 
-<img src="./website/http-ssh/public/icon.png" alt="icon" width="200"/>
+<img src="./http-ssh/public/icon.png" alt="icon" width="200"/>
 
 # Shelly 🦪
 
