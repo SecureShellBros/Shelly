@@ -12,7 +12,9 @@ import (
 )
 
 var upgrader = websocket.Upgrader{
-	CheckOrigin: func(r *http.Request) bool { return true },
+	ReadBufferSize:  1024,
+	WriteBufferSize: 1024,
+	CheckOrigin:     func(r *http.Request) bool { return true }, // allows cross origin
 }
 
 func TerminalWS(w http.ResponseWriter, r *http.Request) {
@@ -25,6 +27,7 @@ func TerminalWS(w http.ResponseWriter, r *http.Request) {
 	defer conn.Close()
 	// this is the auth part.
 	// basically we're on the assumption that the first msg will be from login.
+
 	_, data, err := conn.ReadMessage()
 	log.Println(data)
 	if err != nil {
@@ -44,7 +47,7 @@ func TerminalWS(w http.ResponseWriter, r *http.Request) {
 	if runtime.GOOS == "windows" {
 		shell = "cmd.exe"
 	} else {
-		shell = "zsh"
+		shell = "bash"
 	}
 	pt, err := pty.New()
 	if err != nil {

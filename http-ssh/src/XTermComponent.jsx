@@ -80,6 +80,7 @@ const XTermComponent = () => {
                 } else if (commandRunning) {
                     if (ws.current.readyState === WebSocket.OPEN) {
                         ws.current.send(e);
+                        console.log("Sending running command input : ", e)
                     } else {
                         console.error(
                             "Couldnt set keystrokes websocket isnt in ready state",

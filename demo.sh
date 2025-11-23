@@ -1,9 +1,9 @@
 #!/bin/bash
 
-cd ./website/http-ssh/
+cd http-ssh/
 npm run dev &
 
-cd ../../remoteServer/
+cd ../remoteServer/
 go run . &
 
 wait

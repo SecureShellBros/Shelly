@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"http-ssh.rfc/receiver"
-	// "os"
 )
 
 func getIPs() (publicIP, localIP string) {
@@ -43,10 +42,10 @@ func getIPs() (publicIP, localIP string) {
 
 func main() {
 	http.HandleFunc("/data", receiver.TerminalWS)
-	publicIP, localIP := getIPs()
+	//publicIP, localIP := getIPs()
 	port := "8080"
-	log.Printf("Public IP: %s:%s\n", publicIP, port)
-	log.Printf("Local IP: %s:%s", localIP, port)
+	//log.Printf("Public IP: %s:%s\n", publicIP, port)
+	//log.Printf("Local IP: %s:%s", localIP, port)
 
 	if err := http.ListenAndServe(":"+port, nil); err != nil {
 		log.Fatalf("Server error: %v", err)
